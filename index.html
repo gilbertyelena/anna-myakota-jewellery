@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bench Book — jewellery costing</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --ink: #20242E;
+      --paper: #EDEEF0;
+      --line: #D7DADF;
+      --gold: #A67C2E;
+      --muted: #6C7280;
+      --danger: #9B3535;
+      --serif: Didot, "Bodoni MT", "Playfair Display", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    #app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding-bottom: 70px;
+      min-height: 100vh;
+    }
+
+    input,
+    select,
+    button {
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 22px 16px 10px;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-size: 30px;
+      letter-spacing: .5px;
+    }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 8px 16px;
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      z-index: 5;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .body {
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .row2 {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row2>* {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      margin-bottom: 4px;
+    }
+
+    .btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #E3C7C7;
+      border-radius: 8px;
+      padding: 10px 16px;
+    }
+
+    .btn-x {
+      border: none;
+      background: none;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 0 4px;
+    }
+
+    .full {
+      width: 100%;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-row input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .recent-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .recent-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .mat-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .hallmark {
+      width: 26px;
+      height: 22px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50% / 45%;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mat-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .mat-price {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .per-unit {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+
+    .warn {
+      color: #9B6A00;
+      font-size: 12.5px;
+    }
+
+    .ledger-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 5px;
+      margin-bottom: 4px;
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 14.5px;
+    }
+
+    .ledger-row .grow {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ledger-date {
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .dots {
+      flex: 1;
+      border-bottom: 1px dotted var(--line);
+      min-width: 12px;
+    }
+
+    .ledger-price {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .strong {
+      font-weight: 600;
+    }
+
+    .pick-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #FAFAF8;
+      margin-bottom: 6px;
+      color: var(--ink);
+      gap: 8px;
+      text-align: left;
+    }
+
+    .totals-card {
+      border-color: var(--gold);
+      border-width: 1.5px;
+    }
+
+    .grand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1.5px solid var(--gold);
+      margin-top: 8px;
+      padding-top: 10px;
+    }
+
+    .grand-price {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty {
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .empty-small {
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 6px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      z-index: 20;
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    /* Auth screen */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .auth-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .auth-brand {
+      font-family: var(--serif);
+      font-size: 34px;
+      text-align: center;
+    }
+
+    .auth-sub {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      text-align: center;
+      margin: 4px 0 20px;
+    }
+
+    .auth-toggle {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .auth-toggle button {
+      border: none;
+      background: none;
+      color: var(--gold);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    .auth-marks {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .config-warn {
+      background: #FFF8E6;
+      border: 1px solid #E8D9A8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      color: #6B5A1E;
+    }
+
+    .err-msg {
+      color: var(--danger);
+      font-size: 13.5px;
+      margin: 6px 0 0;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app"></div>
+
+  <script>
+    /* ══════════════════════════════════════════════════════
+       1. CONFIG — paste your own values from Supabase here
+          (Project Settings → API)
+       ══════════════════════════════════════════════════════ */
+    const SUPABASE_URL = "https://zzsasynckvfmlkztlqiq.supabase.co";        // e.g. https://abcdefgh.supabase.co
+    const SUPABASE_ANON_KEY = "sb_publishable_wfc9hKjOgM0KdTNVI78UmA_asbueq0K";      // the long "anon / public" key
+
+    /* ══════════════════════════════════════════════════════ */
+
+    const CATEGORIES = [
+      { id: "metal", label: "Metal", mark: "M" },
+      { id: "stone", label: "Stone", mark: "S" },
+      { id: "finding", label: "Finding", mark: "F" },
+      { id: "chain", label: "Chain", mark: "C" },
+      { id: "packaging", label: "Packaging", mark: "P" },
+      { id: "other", label: "Other", mark: "•" },
+    ];
+    const UNITS = ["g", "ct", "piece", "pair", "m", "cm", "mm"];
+
+    const configured = !SUPABASE_URL.includes("PASTE") && !SUPABASE_ANON_KEY.includes("PASTE");
+    const sb = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const S = {
+      user: null,
+      materials: [],       // {id, name, category, unit, prices: [{id, price, price_date}]}
+      estimates: [],
+      currency: "£",
+      recentSearches: [],
+      tab: "materials",
+      expandedMat: null,
+      openEstimate: null,
+      authMode: "signin",
+      draft: { name: "", date: today(), items: [] },
+    };
+
+    /* ————— helpers ————— */
+    function today() { return new Date().toISOString().slice(0, 10); }
+    function fmtDate(d) { if (!d) return ""; const [y, m, day] = d.split("-"); return `${day}/${m}/${y}`; }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function num(v) { const x = parseFloat(v); return isFinite(x) ? x : 0; }
+    function money(n) {
+      return S.currency + (isFinite(n) ? n : 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function catOf(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[5]; }
+    function latestPrice(m) {
+      return [...(m.prices || [])].sort((a, b) => (a.price_date < b.price_date ? 1 : -1))[0] || null;
+    }
+    function priceOn(m, dateStr) {
+      return (m.prices || []).filter(p => p.price_date <= dateStr)
+        .sort((a, b) => (a.price_date < b.price_date ? 1 : -1))[0] || null;
+    }
+    let toastTimer = null;
+    function toast(msg, isError) {
+      document.querySelectorAll(".toast").forEach(t => t.remove());
+      const el = document.createElement("div");
+      el.className = "toast" + (isError ? " error" : "");
+      el.textContent = msg;
+      document.body.appendChild(el);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.remove(), 2600);
+    }
+    function fail(e) { console.error(e); toast(e.message || "Something went wrong", true); }
+
+    /* ————— data loading ————— */
+    async function loadAll() {
+      const [mats, prices, ests, settings] = await Promise.all([
+        sb.from("materials").select("*").order("name"),
+        sb.from("material_prices").select("*"),
+        sb.from("estimates").select("*").order("created_at", { ascending: false }),
+        sb.from("user_settings").select("*").maybeSingle(),
+      ]);
+      for (const r of [mats, prices, ests]) if (r.error) throw r.error;
+      const byMat = {};
+      (prices.data || []).forEach(p => { (byMat[p.material_id] = byMat[p.material_id] || []).push(p); });
+      S.materials = (mats.data || []).map(m => ({ ...m, prices: byMat[m.id] || [] }));
+      S.estimates = ests.data || [];
+      if (settings.data) {
+        S.currency = settings.data.currency || "£";
+        S.recentSearches = settings.data.recent_searches || [];
+      } else {
+        await sb.from("user_settings").insert({ currency: S.currency, recent_searches: [] });
+      }
+    }
+    async function saveSettings() {
+      await sb.from("user_settings")
+        .update({ currency: S.currency, recent_searches: S.recentSearches })
+        .eq("user_id", S.user.id);
+    }
+
+    /* ————— auth ————— */
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) { S.user = session.user; await bootApp(); } else renderAuth();
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === "SIGNED_IN" && session && !S.user) { S.user = session.user; await bootApp(); }
+        if (event === "SIGNED_OUT") { S.user = null; renderAuth(); }
+      });
+    }
+    async function bootApp() {
+      try { await loadAll(); renderApp(); }
+      catch (e) { fail(e); }
+    }
+    async function doAuth() {
+      const email = document.getElementById("auth-email").value.trim();
+      const pw = document.getElementById("auth-pw").value;
+      const errEl = document.getElementById("auth-err");
+      errEl.textContent = "";
+      if (!email || !pw) { errEl.textContent = "Email and password are both needed."; return; }
+      try {
+        if (S.authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({ email, password: pw });
+          if (error) throw error;
+          if (data.user && !data.session) {
+            errEl.textContent = "Check your email for a confirmation link, then sign in.";
+            S.authMode = "signin";
+            return;
+          }
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+          if (error) throw error;
+        }
+      } catch (e) { errEl.textContent = e.message; }
+    }
+    async function signOut() { await sb.auth.signOut(); }
+
+    /* ————— actions: materials ————— */
+    async function addMaterial() {
+      const name = document.getElementById("nm-name").value.trim();
+      const category = document.getElementById("nm-cat").value;
+      const unit = document.getElementById("nm-unit").value;
+      const firstPrice = document.getElementById("nm-price").value;
+      if (!name) return;
+      try {
+        const { data, error } = await sb.from("materials")
+          .insert({ name, category, unit }).select().single();
+        if (error) throw error;
+        const mat = { ...data, prices: [] };
+        if (firstPrice !== "" && isFinite(parseFloat(firstPrice))) {
+          const { data: p, error: e2 } = await sb.from("material_prices")
+            .insert({ material_id: data.id, price: parseFloat(firstPrice), price_date: today() })
+            .select().single();
+          if (e2) throw e2;
+          mat.prices.push(p);
+        }
+        S.materials.push(mat);
+        S.materials.sort((a, b) => a.name.localeCompare(b.name));
+        toast(`${name} added to the library`);
+        renderApp();
+      } catch (e) { fail(e); }
+    }
+    async function addPrice(matId) {
+      const price = parseFloat(document.getElementById("np-price").value);
+      const date = document.getElementById("np-date").value;
+      if (!isFinite(price) || !date) return;
+      try {
+        const { data, error } = await sb.from("material_prices")
+          .insert({ material_id: matId, price, price_date: date }).select().single();
+        if (error) throw error;
+        S.materials.find(m => m.id === matId).prices.push(data);
+        toast("Price recorded");
+        renderApp();
+      } catch (e) { fail(e); }
+    }
+    async function deletePriceEntry(matId, priceId) {
+      if (!confirm("Remove this price entry? Use this only to fix a typo.")) return;
+      try {
+        const { error } = await sb.from("material_prices").delete().eq("id", priceId);
+        if (error) throw error;
+        const m = S.materials.find(m => m.id === matId);
+        m.prices = m.prices.filter(p => p.id !== priceId);
+        renderApp();
+      } catch (e) { fail(e); }
+    }
+    async function deleteMaterial(matId) {
+      const m = S.materials.find(x => x.id === matId);
+      if (!confirm(`Remove ${m.name} from the library? Its price history goes with it. Saved estimates are unaffected.`)) return;
+      try {
+        const { error } = await sb.from("materials").delete().eq("id", matId);
+        if (error) throw error;
+        S.materials = S.materials.filter(x => x.id !== matId);
+        toast(`${m.name} removed`);
+        renderApp();
+      } catch (e) { fail(e); }
+    }
+    function rememberSearch(q) {
+      const t = (q || "").trim();
+      if (!t) return;
+      S.recentSearches = [t, ...S.recentSearches.filter(s => s.toLowerCase() !== t.toLowerCase())].slice(0, 8);
+      saveSettings().catch(console.error);
+    }
+
+    /* ————— actions: estimate ————— */
+    function addDraftItem(matId) {
+      const qty = parseFloat(document.getElementById("est-qty").value);
+      if (!isFinite(qty) || qty <= 0) { toast("Enter a quantity first", true); return; }
+      const m = S.materials.find(x => x.id === matId);
+      const p = priceOn(m, S.draft.date);
+      S.draft.items.push({
+        material_id: m.id, name: m.name, unit: m.unit, qty,
+        unit_price: p ? Number(p.price) : null, price_date: p ? p.price_date : null,
+      });
+      document.getElementById("est-pick").value = "";
+      document.getElementById("est-qty").value = "";
+      renderApp();
+    }
+    function removeDraftItem(i) { S.draft.items.splice(i, 1); renderApp(); }
+
+    function draftTotals() {
+      const g = id => num(document.getElementById(id)?.value ?? S.draft["_" + id]);
+      const materialsTotal = S.draft.items.reduce((s, it) => s + (it.unit_price || 0) * it.qty, 0);
+      const labour = g("est-hours") * g("est-rate");
+      const cost = materialsTotal + labour + g("est-post") + g("est-pack");
+      const markup = g("est-markup");
+      const price = cost * (1 + markup / 100);
+      return { materialsTotal, labour, postage: g("est-post"), packaging: g("est-pack"), markup, cost, price, hours: g("est-hours"), rate: g("est-rate") };
+    }
+    function keepDraftFields() {
+      ["est-hours", "est-rate", "est-post", "est-pack", "est-markup"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) S.draft["_" + id] = el.value;
+      });
+      const nameEl = document.getElementById("est-name");
+      if (nameEl) S.draft.name = nameEl.value;
+    }
+    async function saveEstimate() {
+      keepDraftFields();
+      const t = draftTotals();
+      if (S.draft.items.length === 0 && t.cost === 0) return;
+      try {
+        const row = {
+          name: S.draft.name.trim() || "Untitled piece",
+          estimate_date: S.draft.date,
+          items: S.draft.items,
+          labour_hours: t.hours, labour_rate: t.rate,
+          postage: t.postage, packaging: t.packaging,
+          markup_pct: t.markup, cost: t.cost, price: t.price,
+        };
+        const { data, error } = await sb.from("estimates").insert(row).select().single();
+        if (error) throw error;
+        S.estimates.unshift(data);
+        S.draft = { name: "", date: today(), items: [] };
+        S.tab = "saved";
+        toast("Estimate saved");
+        renderApp();
+      } catch (e) { fail(e); }
+    }
+    async function deleteEstimate(id) {
+      const e = S.estimates.find(x => x.id === id);
+      if (!confirm(`Delete estimate "${e.name}"?`)) return;
+      try {
+        const { error } = await sb.from("estimates").delete().eq("id", id);
+        if (error) throw error;
+        S.estimates = S.estimates.filter(x => x.id !== id);
+        renderApp();
+      } catch (e2) { fail(e2); }
+    }
+
+    /* ————— rendering ————— */
+    const app = document.getElementById("app");
+
+    function renderAuth() {
+      const marks = CATEGORIES.slice(0, 5).map(c => `<span class="hallmark">${c.mark}</span>`).join("");
+      app.innerHTML = `
+    <div class="auth-wrap"><div class="auth-card">
+      <div class="auth-brand">Bench Book</div>
+      <div class="auth-sub">jewellery costing</div>
+      <div class="auth-marks">${marks}</div>
+      ${configured ? "" : `<div class="config-warn"><b>Not connected yet.</b> Open index.html and paste your Supabase project URL and anon key into the CONFIG section at the top of the script — see SETUP.md, step 4.</div>`}
+      <label class="field-label">Email</label>
+      <input class="input" id="auth-email" type="email" autocomplete="email" />
+      <label class="field-label">Password</label>
+      <input class="input" id="auth-pw" type="password" autocomplete="current-password" />
+      <button class="btn full" id="auth-go" ${configured ? "" : "disabled"}>
+        ${S.authMode === "signup" ? "Create account" : "Sign in"}
+      </button>
+      <div class="err-msg" id="auth-err"></div>
+      <div class="auth-toggle">
+        ${S.authMode === "signup" ? "Already have an account?" : "First time here?"}
+        <button id="auth-switch">${S.authMode === "signup" ? "Sign in" : "Create account"}</button>
+      </div>
+    </div></div>`;
+      document.getElementById("auth-go").onclick = doAuth;
+      document.getElementById("auth-pw").onkeydown = e => { if (e.key === "Enter") doAuth(); };
+      document.getElementById("auth-switch").onclick = () => { S.authMode = S.authMode === "signup" ? "signin" : "signup"; renderAuth(); };
+    }
+
+    function renderApp() {
+      keepDraftFields();
+      app.innerHTML = `
+    <header class="header">
+      <div>
+        <div class="brand">Bench Book</div>
+        <div class="brand-sub">jewellery costing</div>
+      </div>
+      <div class="header-actions">
+        <select id="currency" class="btn-ghost" style="padding:6px 8px">
+          ${["£", "€", "$"].map(c => `<option ${c === S.currency ? "selected" : ""}>${c}</option>`).join("")}
+        </select>
+        <button class="btn-ghost" id="signout" style="padding:6px 12px">Sign out</button>
+      </div>
+    </header>
+    <nav class="tabs">
+      <button class="tab ${S.tab === "materials" ? "active" : ""}" data-tab="materials">Materials</button>
+      <button class="tab ${S.tab === "estimate" ? "active" : ""}" data-tab="estimate">New estimate</button>
+      <button class="tab ${S.tab === "saved" ? "active" : ""}" data-tab="saved">Saved (${S.estimates.length})</button>
+    </nav>
+    <div class="body" id="tab-body"></div>`;
+      document.getElementById("signout").onclick = signOut;
+      document.getElementById("currency").onchange = e => { S.currency = e.target.value; saveSettings().catch(console.error); renderApp(); };
+      document.querySelectorAll(".tab").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderApp(); });
+      const body = document.getElementById("tab-body");
+      if (S.tab === "materials") renderMaterials(body);
+      if (S.tab === "estimate") renderEstimate(body);
+      if (S.tab === "saved") renderSaved(body);
+    }
+
+    /* — materials tab — */
+    function renderMaterials(body) {
+      body.innerHTML = `
+    <div class="search-row">
+      <input id="mat-search" placeholder="Search materials…" autocomplete="off" />
+      <button class="btn" id="toggle-add">+ Add</button>
+    </div>
+    <div id="recent-box"></div>
+    <div class="card hidden" id="add-card">
+      <div class="card-title">New material</div>
+      <input class="input" id="nm-name" placeholder="Name — e.g. Sterling silver wire 0.8mm" />
+      <div class="row2">
+        <select class="input" id="nm-cat">${CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join("")}</select>
+        <select class="input" id="nm-unit">${UNITS.map(u => `<option value="${u}">per ${u}</option>`).join("")}</select>
+      </div>
+      <input class="input" id="nm-price" type="number" min="0" step="any" placeholder="Today's price (optional)" />
+      <button class="btn full" id="nm-save">Add to library</button>
+    </div>
+    <div id="mat-list"></div>`;
+      const search = document.getElementById("mat-search");
+      search.oninput = () => renderMatList();
+      search.onblur = () => { rememberSearch(search.value); renderRecent(); };
+      search.onkeydown = e => { if (e.key === "Enter") { rememberSearch(search.value); renderRecent(); } };
+      document.getElementById("toggle-add").onclick = () => document.getElementById("add-card").classList.toggle("hidden");
+      document.getElementById("nm-save").onclick = addMaterial;
+      renderRecent();
+      renderMatList();
+    }
+    function renderRecent() {
+      const box = document.getElementById("recent-box");
+      if (!box) return;
+      if (!S.recentSearches.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<div class="recent-row"><span class="recent-label">Recent:</span>
+    ${S.recentSearches.map(s => `<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
+      box.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+        document.getElementById("mat-search").value = c.dataset.q;
+        renderMatList();
+      });
+    }
+    function renderMatList() {
+      const listEl = document.getElementById("mat-list");
+      const q = (document.getElementById("mat-search")?.value || "").trim().toLowerCase();
+      const list = (q ? S.materials.filter(m => m.name.toLowerCase().includes(q)) : S.materials);
+      if (!list.length) {
+        listEl.innerHTML = `<div class="empty">${S.materials.length === 0
+          ? "The library is empty. Add your first material — silver, a stone, a clasp — and give it today's price."
+          : "Nothing matches that search."}</div>`;
+        return;
+      }
+      listEl.innerHTML = list.map(m => {
+        const cat = catOf(m.category);
+        const lp = latestPrice(m);
+        const open = S.expandedMat === m.id;
+        let detail = "";
+        if (open) {
+          const hist = [...m.prices].sort((a, b) => (a.price_date < b.price_date ? 1 : -1));
+          detail = `
+        <div style="margin-top:12px">
+          <div class="ledger-head"><span>Price history</span><span>${cat.label} · per ${esc(m.unit)}</span></div>
+          ${hist.length ? hist.map(p => `
+            <div class="ledger-row">
+              <span class="ledger-date">${fmtDate(p.price_date)}</span>
+              <span class="dots"></span>
+              <span class="ledger-price">${money(Number(p.price))}</span>
+              <button class="btn-x" data-delprice="${p.id}" aria-label="Remove entry">×</button>
+            </div>`).join("") : `<div class="empty-small">No prices recorded yet.</div>`}
+          <div class="row2" style="margin-top:10px">
+            <input class="input" id="np-price" type="number" min="0" step="any" placeholder="New price per ${esc(m.unit)}" />
+            <input class="input" id="np-date" type="date" value="${today()}" />
+          </div>
+          <div class="row2">
+            <button class="btn" data-addprice="${m.id}">Record price</button>
+            <button class="btn-danger" data-delmat="${m.id}">Remove material</button>
+          </div>
+        </div>`;
+        }
+        return `<div class="card" style="margin-bottom:12px">
+      <button class="mat-head" data-toggle="${m.id}">
+        <span class="hallmark" title="${cat.label}">${cat.mark}</span>
+        <span class="mat-name">${esc(m.name)}</span>
+        <span class="mat-price">${lp ? `${money(Number(lp.price))}<span class="per-unit">/${esc(m.unit)}</span>` : `<span style="color:var(--gold)">no price yet</span>`}</span>
+      </button>${detail}</div>`;
+      }).join("");
+      listEl.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
+        S.expandedMat = S.expandedMat === b.dataset.toggle ? null : b.dataset.toggle;
+        renderMatList();
+      });
+      listEl.querySelectorAll("[data-addprice]").forEach(b => b.onclick = () => addPrice(b.dataset.addprice));
+      listEl.querySelectorAll("[data-delmat]").forEach(b => b.onclick = () => deleteMaterial(b.dataset.delmat));
+      listEl.querySelectorAll("[data-delprice]").forEach(b => b.onclick = () => {
+        deletePriceEntry(S.expandedMat, b.dataset.delprice);
+      });
+    }
+
+    /* — estimate tab — */
+    function renderEstimate(body) {
+      body.innerHTML = `
+    <div class="card">
+      <div class="card-title">The piece</div>
+      <input class="input" id="est-name" placeholder="Name — e.g. Moonstone drop earrings" value="${esc(S.draft.name)}" />
+      <label class="field-label">Estimate date — prices are taken as they stood on this day</label>
+      <input class="input" id="est-date" type="date" value="${S.draft.date}" />
+    </div>
+    <div class="card">
+      <div class="card-title">Materials used</div>
+      <div id="est-items"></div>
+      <div class="row2">
+        <input class="input" id="est-pick" placeholder="Search material…" autocomplete="off" />
+        <input class="input" id="est-qty" type="number" min="0" step="any" placeholder="Qty" style="max-width:90px" />
+      </div>
+      <div id="est-pick-results"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Labour &amp; extras</div>
+      <div class="row2">
+        <div><label class="field-label">Hours</label><input class="input" id="est-hours" type="number" min="0" step="any" value="${esc(S.draft["_est-hours"] ?? "")}" /></div>
+        <div><label class="field-label">Rate ${S.currency}/hr</label><input class="input" id="est-rate" type="number" min="0" step="any" value="${esc(S.draft["_est-rate"] ?? "")}" /></div>
+      </div>
+      <div class="row2">
+        <div><label class="field-label">Postage ${S.currency}</label><input class="input" id="est-post" type="number" min="0" step="any" value="${esc(S.draft["_est-post"] ?? "")}" /></div>
+        <div><label class="field-label">Packaging ${S.currency}</label><input class="input" id="est-pack" type="number" min="0" step="any" value="${esc(S.draft["_est-pack"] ?? "")}" /></div>
+      </div>
+      <label class="field-label">Markup %</label>
+      <input class="input" id="est-markup" type="number" min="0" step="any" value="${esc(S.draft["_est-markup"] ?? "100")}" />
+    </div>
+    <div class="card totals-card"><div id="est-totals"></div>
+      <button class="btn full" id="est-save" style="margin-top:12px">Save estimate</button>
+    </div>`;
+
+      document.getElementById("est-date").onchange = e => { S.draft.date = e.target.value || today(); renderApp(); };
+      const pick = document.getElementById("est-pick");
+      pick.oninput = renderPickResults;
+      ["est-hours", "est-rate", "est-post", "est-pack", "est-markup"].forEach(id =>
+        document.getElementById(id).oninput = renderTotals);
+      document.getElementById("est-save").onclick = saveEstimate;
+      renderEstItems();
+      renderTotals();
+    }
+    function renderEstItems() {
+      const el = document.getElementById("est-items");
+      el.innerHTML = S.draft.items.map((it, i) => `
+    <div class="ledger-row">
+      <span class="grow">${esc(it.name)}<span class="per-unit"> × ${it.qty}${esc(it.unit)}</span>
+        ${it.unit_price == null ? `<span class="warn"> — no price on ${fmtDate(S.draft.date)}</span>` : ""}</span>
+      <span class="ledger-price">${it.unit_price != null ? money(it.unit_price * it.qty) : "—"}</span>
+      <button class="btn-x" data-rm="${i}" aria-label="Remove ${esc(it.name)}">×</button>
+    </div>`).join("");
+      el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => removeDraftItem(Number(b.dataset.rm)));
+    }
+    function renderPickResults() {
+      const box = document.getElementById("est-pick-results");
+      const q = document.getElementById("est-pick").value.trim().toLowerCase();
+      if (!q) { box.innerHTML = ""; return; }
+      const results = S.materials.filter(m => m.name.toLowerCase().includes(q)).slice(0, 5);
+      if (!results.length) { box.innerHTML = `<div class="empty-small">Nothing found — add it in the Materials tab first.</div>`; return; }
+      box.innerHTML = results.map(m => {
+        const p = priceOn(m, S.draft.date);
+        return `<button class="pick-row" data-pick="${m.id}">
+      <span>${esc(m.name)}</span>
+      <span class="per-unit">${p ? `${money(Number(p.price))}/${esc(m.unit)}` : "no price"}</span>
+    </button>`;
+      }).join("");
+      box.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => addDraftItem(b.dataset.pick));
+    }
+    function renderTotals() {
+      const t = draftTotals();
+      document.getElementById("est-totals").innerHTML = `
+    ${totalRow("Materials", money(t.materialsTotal))}
+    ${totalRow("Labour", money(t.labour))}
+    ${totalRow("Postage", money(t.postage))}
+    ${totalRow("Packaging", money(t.packaging))}
+    ${totalRow("Cost", money(t.cost), true)}
+    ${totalRow(`Markup ${t.markup}%`, money(t.price - t.cost))}
+    <div class="grand-row"><span>Selling price</span><span class="grand-price">${money(t.price)}</span></div>`;
+    }
+    function totalRow(label, value, strong) {
+      return `<div class="ledger-row ${strong ? "strong" : ""}"><span>${label}</span><span class="dots"></span><span class="ledger-price">${value}</span></div>`;
+    }
+
+    /* — saved tab — */
+    function renderSaved(body) {
+      if (!S.estimates.length) {
+        body.innerHTML = `<div class="empty">No estimates yet. Build one in the New estimate tab — it will be kept here with its prices frozen as they were on the day.</div>`;
+        return;
+      }
+      body.innerHTML = S.estimates.map(e => {
+        const open = S.openEstimate === e.id;
+        let detail = "";
+        if (open) {
+          detail = `<div style="margin-top:12px">
+        ${(e.items || []).map(it => `
+          <div class="ledger-row">
+            <span class="grow">${esc(it.name)}<span class="per-unit"> × ${it.qty}${esc(it.unit)}${it.unit_price != null ? ` @ ${money(Number(it.unit_price))}` : ""}</span></span>
+            <span class="ledger-price">${it.unit_price != null ? money(it.unit_price * it.qty) : "—"}</span>
+          </div>`).join("")}
+        ${totalRow(`Labour (${e.labour_hours}h @ ${money(Number(e.labour_rate))})`, money(e.labour_hours * e.labour_rate))}
+        ${totalRow("Postage", money(Number(e.postage)))}
+        ${totalRow("Packaging", money(Number(e.packaging)))}
+        ${totalRow("Cost", money(Number(e.cost)), true)}
+        <div class="grand-row"><span>Selling price (${Number(e.markup_pct)}% markup)</span><span class="grand-price">${money(Number(e.price))}</span></div>
+        <button class="btn-danger" data-delest="${e.id}" style="margin-top:10px">Delete estimate</button>
+      </div>`;
+        }
+        return `<div class="card">
+      <button class="mat-head" data-openest="${e.id}">
+        <span class="mat-name">${esc(e.name)}<span class="per-unit"> · ${fmtDate(e.estimate_date)}</span></span>
+        <span class="mat-price">${money(Number(e.price))}</span>
+      </button>${detail}</div>`;
+      }).join("");
+      body.querySelectorAll("[data-openest]").forEach(b => b.onclick = () => {
+        S.openEstimate = S.openEstimate === b.dataset.openest ? null : b.dataset.openest;
+        renderApp();
+      });
+      body.querySelectorAll("[data-delest]").forEach(b => b.onclick = () => deleteEstimate(b.dataset.delest));
+    }
+
+    /* ————— boot ————— */
+    if (configured) initAuth(); else renderAuth();
+  </script>
+</body>
+
+</html>
